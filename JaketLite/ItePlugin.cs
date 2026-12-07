@@ -1,4 +1,5 @@
 ﻿using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Logging;
 using Discord;
 using HarmonyLib;
@@ -371,11 +372,19 @@ namespace Polarite
 
         public static bool HasDisabledRotators = false;
 
-
+        public bool AnotherVerRunnin()
+        {
+            if ((Importances.IS_TESTER_BRANCH || Importances.IS_PUBLICBETA_BRANCH) && Chainloader.PluginInfos.ContainsKey("com.d1g1tal.polarite"))
+                return true;
+            if (Importances.MOD_RELEASE && Chainloader.PluginInfos.ContainsKey("com.d1g1tal.testrite"))
+                return true;
+            return false;
+        }
         public void Awake()
         {
             try
             {
+                if (AnotherVerRunnin()) return;
                 var asm = Assembly.GetAssembly(GetType());
                 var stream = asm.GetManifestResourceStream("Polarite.Concentus.dll");
                 var ms = new MemoryStream();
@@ -569,6 +578,9 @@ namespace Polarite
                 saveSkinPanel.icon = Addressables.LoadAssetAsync<Sprite>("Assets/Textures/UI/Cheats/Save 1.png").WaitForCompletion();
                 import.icon = Addressables.LoadAssetAsync<Sprite>("Assets/Textures/UI/download_arrow.png").WaitForCompletion();
                 savePanel.icon = mainBundle.LoadAsset<Sprite>("savenloadingicon");
+
+                Texture2D tex = mainBundle.LoadAsset<Texture2D>("icon");
+                config.icon = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             }
             catch (Exception ex)
             {
